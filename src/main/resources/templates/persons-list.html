@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Personen-Übersicht</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>👥 Personen-Verwaltung</h1>
+            <p>Spring Boot Basic - Tag 6: DI & AOP in Action</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav">
+            <a href="/">🏠 Home</a>
+            <a href="/persons">👥 Personen</a>
+            <a href="/persons/add" class="btn btn-primary">➕ Person hinzufügen</a>
+        </div>
+
+        <!-- Content -->
+        <div class="card">
+            <h2 th:text="${title}">Personen-Übersicht</h2>
+            
+            <!-- AOP Info -->
+            <div style="background: #2d2d2d; border-left: 4px solid #ff6b35; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+                <strong style="color: #ff6b35;">💡 AOP in Action!</strong><br>
+                <span style="color: #ccc;">
+                    Öffne die Console – du siehst automatisches Logging & Performance-Messung!<br>
+                    Jede Service-Methode wird geloggt, <code>@Timed</code> Methoden werden gemessen.
+                </span>
+            </div>
+
+            <!-- Personen-Tabelle -->
+            <div th:if="${persons != null and !persons.isEmpty()}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Vorname</th>
+                            <th>Nachname</th>
+                            <th>E-Mail</th>
+                            <th>Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="person : ${persons}">
+                            <td th:text="${person.id}">1</td>
+                            <td th:text="${person.firstname}">Elyndra</td>
+                            <td th:text="${person.lastname}">Valen</td>
+                            <td th:text="${person.email}">elyndra@java-fleet.com</td>
+                            <td>
+                                <div class="actions">
+                                    <a th:href="@{/persons/edit/{id}(id=${person.id})}" 
+                                       class="btn btn-secondary">✏️ Bearbeiten</a>
+                                    <a th:href="@{/persons/delete/{id}(id=${person.id})}" 
+                                       class="btn btn-danger"
+                                       onclick="return confirm('Person wirklich löschen?')">
+                                       🗑️ Löschen
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${persons == null or persons.isEmpty()}" class="empty-state">
+                <h3>Keine Personen vorhanden</h3>
+                <p>Füge die erste Person hinzu!</p>
+                <a href="/persons/add" class="btn btn-primary">➕ Person hinzufügen</a>
+            </div>
+        </div>
+
+        <!-- Implementation Info -->
+        <div class="card">
+            <h2>🔍 Was passiert hier?</h2>
+            
+            <h3>1. Constructor Injection</h3>
+            <p style="color: var(--gray);">
+                Der <code>PersonViewController</code> bekommt den <code>PersonService</code> 
+                automatisch injiziert. Spring wählt <code>InMemoryPersonService</code> 
+                (wegen <code>@Primary</code>).
+            </p>
+
+            <h3>2. Logging Aspect</h3>
+            <p style="color: var(--gray);">
+                Der <code>LoggingAspect</code> loggt automatisch:<br>
+                <code>→ Calling InMemoryPersonService.getAllPersons</code><br>
+                <code>← Finished InMemoryPersonService.getAllPersons</code>
+            </p>
+
+            <h3>3. Performance Aspect (nur bei @Timed)</h3>
+            <p style="color: var(--gray);">
+                Der <code>PerformanceAspect</code> misst nur Methoden mit <code>@Timed</code>:<br>
+                <code>⏱️ InMemoryPersonService.createPerson took 2ms</code>
+            </p>
+
+            <h3>4. Bean Lifecycle</h3>
+            <p style="color: var(--gray);">
+                Beim Start siehst du:<br>
+                <code>🔵 InMemoryPersonService wird initialisiert...</code><br>
+                <code>✅ InMemoryPersonService initialisiert mit 3 Test-Personen</code>
+            </p>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                📖 Mehr lernen auf 
+                <a href="https://www.java-developer.online/tag-6-di-aop-injection-aspektorientierte/" target="_blank">
+                    java-developer.online - Tag 6
+                </a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

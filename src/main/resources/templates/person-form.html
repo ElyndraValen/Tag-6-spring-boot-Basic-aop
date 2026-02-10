@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Person Formular</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 th:text="${title}">Person hinzufügen/bearbeiten</h1>
+            <p>Fülle das Formular aus und speichere die Person</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav">
+            <a href="/">🏠 Home</a>
+            <a href="/persons">👥 Personen</a>
+        </div>
+
+        <!-- Form -->
+        <div class="card">
+            <h2 th:text="${title}">Formular</h2>
+            
+            <form th:action="${action}" th:object="${person}" method="post">
+                <!-- Hidden ID für Edit -->
+                <input type="hidden" th:field="*{id}" th:if="${person.id != null}">
+
+                <!-- Vorname -->
+                <div class="form-group">
+                    <label for="firstname">Vorname</label>
+                    <input type="text" 
+                           id="firstname" 
+                           th:field="*{firstname}" 
+                           placeholder="z.B. Elyndra"
+                           required>
+                </div>
+
+                <!-- Nachname -->
+                <div class="form-group">
+                    <label for="lastname">Nachname</label>
+                    <input type="text" 
+                           id="lastname" 
+                           th:field="*{lastname}" 
+                           placeholder="z.B. Valen"
+                           required>
+                </div>
+
+                <!-- E-Mail -->
+                <div class="form-group">
+                    <label for="email">E-Mail</label>
+                    <input type="email" 
+                           id="email" 
+                           th:field="*{email}" 
+                           placeholder="z.B. elyndra@java-fleet.com"
+                           required>
+                </div>
+
+                <!-- Buttons -->
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-success">
+                        💾 Speichern
+                    </button>
+                    <a href="/persons" class="btn btn-secondary">
+                        ❌ Abbrechen
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Info -->
+        <div class="card">
+            <h2>💡 Was passiert beim Speichern?</h2>
+            
+            <div class="feature-list">
+                <div class="feature-item">
+                    <h3>1. Controller empfängt Daten</h3>
+                    <p>
+                        <code>PersonViewController</code> empfängt das Formular<br>
+                        <code>@PostMapping("/persons/add")</code>
+                    </p>
+                </div>
+
+                <div class="feature-item">
+                    <h3>2. Service wird aufgerufen</h3>
+                    <p>
+                        <code>personService.createPerson(person)</code><br>
+                        Spring injiziert <code>InMemoryPersonService</code>
+                    </p>
+                </div>
+
+                <div class="feature-item">
+                    <h3>3. AOP tritt in Aktion</h3>
+                    <p>
+                        <strong>Logging:</strong> <code>→ Calling createPerson</code><br>
+                        <strong>Performance:</strong> <code>⏱️ took 2ms</code><br>
+                        <strong>Logging:</strong> <code>← Finished createPerson</code>
+                    </p>
+                </div>
+            </div>
+
+            <div style="background: #2d2d2d; border-left: 4px solid #4caf50; padding: 15px; margin-top: 20px; border-radius: 5px;">
+                <strong style="color: #4caf50;">🚀 Tipp für Fortgeschrittene</strong><br>
+                <span style="color: #ccc;">
+                    Öffne die Console und beobachte die Log-Ausgaben!<br>
+                    Du siehst exakt, wie AOP die Service-Methoden umschließt.
+                </span>
+            </div>
+        </div>
+
+        <!-- Code Example -->
+        <div class="card">
+            <h2>📝 Der Code dahinter</h2>
+            
+            <h3>Controller (Constructor Injection)</h3>
+            <pre style="background: #1a1a1a; padding: 15px; border-radius: 5px; overflow-x: auto;">
+<span style="color: #ff6b35;">@Controller</span>
+<span style="color: #ff6b35;">@RequiredArgsConstructor</span>
+<span style="color: #ccc;">public class PersonViewController {</span>
+    <span style="color: #ccc;">private final PersonService personService;</span>
+    
+    <span style="color: #ff6b35;">@PostMapping</span>(<span style="color: #4caf50;">"/persons/add"</span>)
+    <span style="color: #ccc;">public String addPerson(</span><span style="color: #ff6b35;">@ModelAttribute</span> <span style="color: #ccc;">Person person) {</span>
+        <span style="color: #ccc;">personService.createPerson(person);</span>
+        <span style="color: #ccc;">return </span><span style="color: #4caf50;">"redirect:/persons"</span><span style="color: #ccc;">;</span>
+    <span style="color: #ccc;">}</span>
+<span style="color: #ccc;">}</span></pre>
+
+            <h3>Service (mit @Timed Annotation)</h3>
+            <pre style="background: #1a1a1a; padding: 15px; border-radius: 5px; overflow-x: auto;">
+<span style="color: #ff6b35;">@Timed</span>  <span style="color: #999;">// Performance-Messung aktiviert!</span>
+<span style="color: #ccc;">public Person createPerson(Person person) {</span>
+    <span style="color: #ccc;">person.setId(idCounter.getAndIncrement());</span>
+    <span style="color: #ccc;">persons.add(person);</span>
+    <span style="color: #ccc;">return person;</span>
+<span style="color: #ccc;">}</span></pre>
+
+            <h3>Aspect (Automatische Performance-Messung)</h3>
+            <pre style="background: #1a1a1a; padding: 15px; border-radius: 5px; overflow-x: auto;">
+<span style="color: #ff6b35;">@Around</span>(<span style="color: #4caf50;">"@annotation(com.javafleet.springboot.annotation.Timed)"</span>)
+<span style="color: #ccc;">public Object measurePerformance(ProceedingJoinPoint joinPoint) {</span>
+    <span style="color: #ccc;">long start = System.currentTimeMillis();</span>
+    <span style="color: #ccc;">Object result = joinPoint.proceed();</span>
+    <span style="color: #ccc;">long duration = System.currentTimeMillis() - start;</span>
+    <span style="color: #ccc;">log.info(</span><span style="color: #4caf50;">"⏱️ {} took {}ms"</span><span style="color: #ccc;">, methodName, duration);</span>
+    <span style="color: #ccc;">return result;</span>
+<span style="color: #ccc;">}</span></pre>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                📖 Mehr lernen auf 
+                <a href="https://www.java-developer.online/tag-6-di-aop-injection-aspektorientierte/" target="_blank">
+                    java-developer.online - Tag 6
+                </a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
